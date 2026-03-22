@@ -1,0 +1,3 @@
+/Users/golobokov/Desktop/PK3/a24bbd91-gr04-repo/Projekt/cmake-build-debug/CMakeFiles/Projekt.dir
+/Users/golobokov/Desktop/PK3/a24bbd91-gr04-repo/Projekt/cmake-build-debug/CMakeFiles/edit_cache.dir
+/Users/golobokov/Desktop/PK3/a24bbd91-gr04-repo/Projekt/cmake-build-debug/CMakeFiles/rebuild_cache.dir

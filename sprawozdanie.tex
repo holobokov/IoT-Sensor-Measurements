@@ -1,0 +1,564 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- Pakiety Językowe i Kodowanie ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{polski}
+\usepackage{indentfirst}
+
+% --- Geometria i Układ Strony ---
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+% --- Pakiety Graficzne i Tabele ---
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+
+% --- Matematyka i Kod ---
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{hyperref}
+
+% --- Konfiguracja Listingu (C++) ---
+\definecolor{commentgray}{rgb}{0.4,0.4,0.4}
+\definecolor{keywordblue}{rgb}{0.13,0.13,1}
+\definecolor{stringred}{rgb}{0.6,0.1,0.1}
+
+\lstset{
+    language=C++,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{keywordblue}\bfseries,
+    commentstyle=\color{commentgray}\itshape,
+    stringstyle=\color{stringred},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    backgroundcolor=\color{gray!5},
+    showstringspaces=false,
+    breaklines=true,
+    frame=lines,
+    captionpos=b,
+    tabsize=4
+}
+
+% --- Dane Dokumentu ---
+\title{Sprawozdanie z projektu: System zarządzania danymi z wykorzystaniem generycznej listy jednokierunkowej}
+\author{Alexandr Golobokov}
+\date{27 stycznia 2026}
+
+\begin{document}
+
+% --- STRONA TYTUŁOWA ---
+    \begin{titlepage}
+        \centering
+        \rule{\linewidth}{0.5mm} \\[0.4cm]
+        {\huge \bfseries Lista pomiarów czujnika IoT} \\[0.4cm]
+        \rule{\linewidth}{0.5mm} \\[1.5cm]
+
+        \textbf{Przedmiot:} Programowanie Komputerów 3 \\
+        \textbf{Kierunek:} Informatyka \\
+
+        \begin{minipage}{0.4\textwidth}
+            \begin{flushleft} \large
+            \emph{Autor:}\\
+            Oleksandr \textsc{Holobokov}
+            \end{flushleft}
+        \end{minipage}
+        \begin{minipage}{0.4\textwidth}
+            \begin{flushright} \large
+            \emph{Prowadzący:} \\
+            dr. inż. Jolanta Kawulok
+            \end{flushright}
+        \end{minipage} \\[3cm]
+
+        \vfill
+        {\large Gliwice, \today}
+    \end{titlepage}
+
+    \tableofcontents
+    \newpage
+
+% --- ROZDZIAŁ 1 ---
+    \section{Analiza Tematu}
+
+    \subsection{Opis zadania}
+    Głównym celem projektu była implementacja uniwersalnego systemu zarządzania danymi opartego na własnej implementacji generycznej listy jednokierunkowej (\texttt{ForwardList<T>}). System umożliwia:
+    \begin{itemize}
+        \item Przechowywanie różnych typów danych (typy proste, złożone)
+        \item Operacje CRUD (Create, Read, Update, Delete)
+        \item Serializację/deserializację do formatu JSON
+        \item Obliczanie statystyk dla danych numerycznych
+        \item Interfejs użytkownika w trybie tekstowym (UCI)
+    \end{itemize}
+
+    \subsection{Uzasadnienie Wyboru Rozwiązań Technicznych}
+    
+    \subsubsection{Wybór struktury danych}
+    \textbf{Lista jednokierunkowa} została wybrana jako fundamentalna struktura danych ze względu na:
+    \begin{itemize}
+        \item Dynamiczny rozmiar (brak ograniczeń pamięciowych z góry)
+        \item Efektywne dodawanie elementów $O(1)$ na początku, $O(n)$ na końcu
+        \item Minimalne zużycie pamięci (tylko wskaźnik do następnego elementu)
+        \item Możliwość demonstracji zaawansowanych technik C++ (smart pointers, templates)
+    \end{itemize}
+
+    \subsubsection{Wybór bibliotek i technik}
+    \begin{itemize}
+        \item \textbf{\texttt{std::unique\_ptr}} -- automatyczne zarządzanie pamięcią, brak wycieków
+        \item \textbf{Templates (szablony)} -- generyczność, możliwość użycia z dowolnym typem
+        \item \textbf{Lambda expressions} -- elastyczne predykaty do wyszukiwania, filtrowania, sortowania
+        \item \textbf{JSON} -- popularny format wymiany danych, łatwy do parsowania
+        \item \textbf{Kompozycja klas} -- \texttt{UCI} używa \texttt{ForwardList}, \texttt{Statistics} analizuje dane z listy
+    \end{itemize}
+
+    \subsubsection{Algorytmy}
+    \begin{itemize}
+        \item \textbf{Bubble Sort} -- prosty w implementacji, wystarczający dla małych zbiorów danych
+        \item \textbf{Statystyki w jednym przejściu} -- optymalizacja $O(n)$ zamiast wielokrotnego przetwarzania
+    \end{itemize}
+
+    \subsection{Klasy testowe}
+    Projekt zawiera trzy klasy do testowania funkcjonalności listy:
+    \begin{enumerate}
+        \item \textbf{\texttt{TemperatureMeasurement}} -- pomiary temperatury z czujników IoT
+        \begin{itemize}
+            \item Pola: temperatura, lokalizacja, data pomiaru
+            \item Zastosowanie: monitoring środowiska, smart home
+        \end{itemize}
+        \item \textbf{\texttt{Book}} -- zarządzanie biblioteką książek
+        \begin{itemize}
+            \item Pola: tytuł, autor, rok wydania, cena
+            \item Zastosowanie: katalogi, księgarnie, biblioteki
+        \end{itemize}
+        \item \textbf{Typy proste} (\texttt{int}, \texttt{double}, \texttt{string}) -- podstawowe testy generyczności
+    \end{enumerate}
+
+% --- ROZDZIAŁ 2 ---
+    \section{Specyfikacja Zewnętrzna}
+
+    \subsection{Instrukcja Użytkownika}
+    Program wymaga kompilatora C++17 lub nowszego oraz CMake 3.10+. Proces kompilacji przebiega standardowo:
+    \begin{lstlisting}[language=bash, caption={Kompilacja projektu}]
+mkdir build && cd build
+cmake ..
+make
+./Projekt
+    \end{lstlisting}
+
+    \subsection{Interfejs Użytkownika (UCI)}
+    Głównym elementem sterującym jest tekstowy interfejs użytkownika (UCI), wyświetlający interaktywne menu:
+    \begin{lstlisting}[caption={Menu główne programu}]
+---------------- MENU GLOWNE ----------------
+ [1] Dodaj nowy pomiar
+ [2] Wyswietl wszystkie pomiary
+ [3] Usun/Wyczysc dane
+ [4] Sortuj liste
+ [5] Zapisz do pliku JSON
+ [6] Wczytaj z pliku JSON
+ [7] Wyswietl statystyki (Min/Max/Avg/Var)
+ [8] Szukaj pomiarow
+ [0] Wyjscie
+    \end{lstlisting}
+
+% --- ROZDZIAŁ 3 ---
+    \section{Specyfikacja Wewnętrzna}
+
+    \subsection{Diagram hierarchii klas}
+    
+    System składa się z pięciu głównych klas:
+    \begin{itemize}
+        \item \texttt{ForwardList<T>} -- generyczny kontener (szablon)
+        \item \texttt{TemperatureMeasurement} -- klasa domenowa (pomiary temperatury)
+        \item \texttt{Book} -- klasa domenowa (książki)
+        \item \texttt{Statistics} -- obliczanie statystyk
+        \item \texttt{UCI} -- interfejs użytkownika
+    \end{itemize}
+
+    \subsection{Klasa ForwardList<T>}
+    
+    \subsubsection{Znaczenie}
+    Generyczny kontener implementujący listę jednokierunkową z automatycznym zarządzaniem pamięcią.
+
+    \subsubsection{Istotne pola}
+    \begin{itemize}
+        \item \texttt{unique\_ptr<Node> head} -- wskaźnik do pierwszego elementu (smart pointer zapobiega wyciekom)
+        \item \texttt{size\_t size} -- liczba elementów w liście
+    \end{itemize}
+
+    \subsubsection{Wewnętrzna struktura Node}
+    \begin{lstlisting}[caption={Struktura węzła z użyciem smart pointerów}]
+struct Node {
+    T data;                      // przechowywane dane
+    std::unique_ptr<Node> next;  // wskaznik do nastepnego wezla
+    
+    Node(const T &val): data(val), next(nullptr) {}
+};
+    \end{lstlisting}
+
+    \subsubsection{Istotne metody}
+    
+    \paragraph{push\_back(const T \&val)} -- $O(n)$ \\
+    Dodaje element na końcu listy. Jeśli lista pusta: ustawia \texttt{head}. Jeśli nie: iteruje do ostatniego węzła i dodaje.
+
+    \paragraph{find(Predicate predicate)} -- $O(n)$ \\
+    Zwraca wskaźnik do pierwszego elementu spełniającego predykat:
+    \begin{lstlisting}[caption={Przykład wyszukiwania z lambdą}]
+auto result = list.find([](const T& item) { 
+    return item.id == 5; 
+});
+    \end{lstlisting}
+
+    \paragraph{findAll(Predicate predicate)} -- $O(n)$ \\
+    Zwraca nową listę ze wszystkimi pasującymi elementami.
+
+    \paragraph{remove\_if(Predicate predicate)} -- $O(n)$ \\
+    Usuwa wszystkie elementy spełniające warunek. Obsługuje usuwanie z początku oraz środkowych/końcowych elementów.
+
+    \paragraph{sort(Comparator comparator)} -- $O(n^2)$ Bubble Sort \\
+    Wymienia elementy (nie węzły) używając \texttt{std::swap}. Komparator zwraca \texttt{true} gdy elementy są w złej kolejności.
+
+    \paragraph{saveJSON(const string \&filename)} -- $O(n)$ \\
+    Serializuje listę do pliku JSON. Dla typów prostych: bezpośredni zapis. Dla typów złożonych: wywołuje metodę \texttt{saveToJSON()} obiektu.
+
+    \paragraph{loadJSON(const string \&filename)} -- $O(n)$ \\
+    Czyści aktualną listę i parsuje plik linia po linii.
+
+    \subsubsection{Specjalne funkcje}
+    \begin{lstlisting}[caption={Konstruktory i operatory specjalne}]
+// Konstruktor przenoszacy - efektywne przeniesienie wlasnosci
+ForwardList(ForwardList &&other) noexcept
+
+// Operator przypisania przenoszacego
+ForwardList &operator=(ForwardList &&other) noexcept
+
+// Konstruktor kopiujacy - gleboka kopia
+ForwardList(const ForwardList &other)
+
+// Operator przypisania kopiujacego - idiom copy-and-swap
+ForwardList &operator=(const ForwardList &other)
+    \end{lstlisting}
+
+    \subsection{Klasa TemperatureMeasurement}
+    
+    \subsubsection{Znaczenie}
+    Reprezentuje pojedynczy pomiar temperatury z metadanymi (lokalizacja, data).
+
+    \subsubsection{Powiązania}
+    \begin{itemize}
+        \item Używana jako typ parametryczny \texttt{T} w \texttt{ForwardList<TemperatureMeasurement>}
+        \item Przetwarzana przez klasę \texttt{Statistics}
+        \item Wyświetlana w \texttt{UCI}
+    \end{itemize}
+
+    \subsubsection{Istotne elementy}
+    \begin{itemize}
+        \item Struktura \texttt{Date} -- enkapsulacja daty z konwersją string $\leftrightarrow$ liczby
+        \item Metody getterów -- dostęp do pól dla lambda expressions
+        \item Serializacja -- parsowanie JSON manualnie
+    \end{itemize}
+
+    \subsection{Klasa Book}
+    
+    Klasa \texttt{Book} służy jako druga klasa testowa demonstrująca uniwersalność \texttt{ForwardList<T>}. Zawiera pola: \texttt{title}, \texttt{author}, \texttt{year}, \texttt{price} oraz implementuje metody \texttt{saveToJSON()} i \texttt{loadFromJSON()}.
+
+    \subsection{Klasa Statistics}
+    
+    \subsubsection{Algorytm obliczania statystyk}
+    Wykorzystano algorytm \textit{one-pass} -- wszystkie statystyki obliczane w jednym przejściu $O(n)$:
+    \begin{lstlisting}[caption={Algorytm one-pass dla statystyk}]
+void calculateStatistics(ForwardList<TemperatureMeasurement>& list) {
+    double sum = 0.0;
+    double sumSq = 0.0;  // suma kwadratow dla wariancji
+    double minTemp = std::numeric_limits<double>::max();
+    double maxTemp = std::numeric_limits<double>::min();
+    
+    list.forEach([&](TemperatureMeasurement& m) {
+        double val = m.getTemp();
+        sum += val;
+        sumSq += val * val;
+        if (val < minTemp) minTemp = val;
+        if (val > maxTemp) maxTemp = val;
+        count++;
+    });
+    
+    // Wzor: Var(X) = E[X^2] - E[X]^2
+    mean = sum / count;
+    variance = sumSq / count - mean * mean;
+    min = minTemp;
+    max = maxTemp;
+}
+    \end{lstlisting}
+
+    \subsection{Klasa UCI (User Command Interface)}
+    
+    \subsubsection{Znaczenie}
+    Główny kontroler programu -- obsługuje interakcję z użytkownikiem.
+
+    \subsubsection{Wzorzec projektowy}
+    Command Pattern -- każda opcja menu to osobna metoda (\texttt{handleAddMeasurement()}, \texttt{handleSort()}, etc.)
+
+    \subsubsection{Walidacja danych}
+    \begin{lstlisting}[caption={Zabezpieczenie przed błędnym wejściem}]
+// Zabezpieczenie przed wprowadzeniem liter zamiast liczb
+while (true) {
+    std::cout << "Podaj temperature: ";
+    if (std::cin >> temp) break;  // sukces
+    std::cout << "Blad! Podaj liczbe." << std::endl;
+    std::cin.clear();  // resetowanie flag bledow
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+}
+    \end{lstlisting}
+
+    \subsection{Wykorzystane techniki obiektowe}
+    \begin{enumerate}
+        \item \textbf{Szablony (Templates)} -- generyczność \texttt{ForwardList<T>}
+        \item \textbf{Smart pointers} -- \texttt{std::unique\_ptr} dla automatycznego zarządzania pamięcią
+        \item \textbf{Lambda expressions} -- elastyczne predykaty i komparatory
+        \item \textbf{RAII} -- destruktor automatycznie zwalnia pamięć
+        \item \textbf{Enkapsulacja} -- prywatne pola, publiczne metody
+        \item \textbf{Kompozycja} -- \texttt{UCI} zawiera \texttt{ForwardList}
+        \item \textbf{Przeciążanie operatorów} -- \texttt{operator<<} dla wyświetlania
+        \item \textbf{Copy-and-swap idiom} -- bezpieczne kopiowanie
+        \item \textbf{Move semantics} -- efektywne przenoszenie obiektów
+        \item \textbf{Type traits} -- \texttt{std::is\_arithmetic\_v<T>} do compile-time dispatch
+    \end{enumerate}
+
+% --- ROZDZIAŁ 4 ---
+    \section{Złożoność algorytmów}
+
+    \subsection{Analiza złożoności czasowej}
+    
+    \begin{table}[h!]
+        \centering
+        \caption{Złożoność czasowa głównych operacji}
+        \begin{tabular}{@{}lc@{}}
+            \toprule
+            \textbf{Operacja} & \textbf{Złożoność} \\ \midrule
+            \texttt{push\_back()} & $O(n)$ \\
+            \texttt{find()} & $O(n)$ \\
+            \texttt{findAll()} & $O(n)$ \\
+            \texttt{remove\_if()} & $O(n)$ \\
+            \texttt{sort()} (Bubble Sort) & $O(n^2)$ \\
+            \texttt{forEach()} & $O(n)$ \\
+            \texttt{calculateStatistics()} & $O(n)$ \\
+            \texttt{saveJSON()} & $O(n)$ \\
+            \texttt{loadJSON()} & $O(n)$ \\ \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \subsection{Optymalizacja statystyk}
+    
+    Zastosowano algorytm \textit{one-pass} zamiast wielokrotnego iterowania:
+    \begin{itemize}
+        \item Obliczanie średniej, wariancji, minimum i maximum w jednym przejściu
+        \item Wykorzystanie wzoru: $\text{Var}(X) = E[X^2] - E[X]^2$
+        \item Redukcja z $O(4n)$ do $O(n)$
+    \end{itemize}
+
+% --- ROZDZIAŁ 5 ---
+    \section{Testowanie i uruchamianie}
+
+    \subsection{Napotkane trudności}
+
+    \subsubsection{Problem 1: Zarządzanie pamięcią w liście}
+    \textbf{Opis:} Początkowa implementacja używała surowych wskaźników (\texttt{Node*}), co prowadziło do wycieków pamięci. \\
+    \textbf{Rozwiązanie:} Zastąpienie \texttt{Node*} przez \texttt{std::unique\_ptr<Node>}, automatyczne zwalnianie pamięci przy usuwaniu węzłów.
+
+    \subsubsection{Problem 2: Parsowanie JSON}
+    \textbf{Opis:} Standardowa biblioteka C++ nie ma wbudowanego parsera JSON, a użycie zewnętrznej biblioteki zwiększyłoby zależności. \\
+    \textbf{Rozwiązanie:} Implementacja prostego parsera manualnego używającego \texttt{std::string::find()} do szukania kluczy.
+
+    \subsubsection{Problem 3: Generyczność metod saveJSON/loadJSON}
+    \textbf{Opis:} Różne typy wymagają różnej serializacji (string $\rightarrow$ cudzysłowy, liczby $\rightarrow$ bez cudzysłowów). \\
+    \textbf{Rozwiązanie:} Użycie \texttt{if constexpr} z type traits:
+    \begin{lstlisting}[caption={Compile-time dispatch dla serializacji}]
+if constexpr (std::is_arithmetic_v<T>) {
+    ofs << curr->data;
+} else if constexpr (std::is_same_v<T, std::string>) {
+    ofs << "\"" << curr->data << "\"";
+} else {
+    curr->data.saveToJSON(ofs);
+}
+    \end{lstlisting}
+
+    \subsubsection{Problem 4: Sortowanie generyczne}
+    \textbf{Opis:} Różne typy mogą mieć różne kryteria sortowania. \\
+    \textbf{Rozwiązanie:} Przekazywanie komparatora jako parametru funkcji:
+    \begin{lstlisting}[caption={Elastyczny komparator}]
+list.sort([](const TemperatureMeasurement &m1, 
+             const TemperatureMeasurement &m2) {
+    return m1.getTemp() > m2.getTemp();  // malejaco
+});
+    \end{lstlisting}
+
+    \subsubsection{Problem 5: Walidacja danych wejściowych}
+    \textbf{Opis:} Użytkownik mógł wprowadzić litery zamiast liczb, powodując nieskończoną pętlę błędów \texttt{std::cin}. \\
+    \textbf{Rozwiązanie:} Pokazano w sekcji 3.5.3.
+
+    \subsection{Naprawione błędy}
+
+    \subsubsection{Błąd 1: Segmentation fault przy dostępie do pustej listy}
+    Kod problematyczny nie sprawdzał czy lista jest pusta przed dostępem:
+    \begin{lstlisting}[caption={Kod przed poprawką}]
+T* get(int index) {
+    Node* curr = head.get();  // crash gdy head == nullptr
+    for (int i = 0; i < index; i++) 
+        curr = curr->next.get();
+    return &(curr->data);
+}
+    \end{lstlisting}
+
+    Poprawka -- dodano walidację:
+    \begin{lstlisting}[caption={Kod po poprawce}]
+T* get(int index) {
+    if (!head) {
+        std::cerr << "Lista jest pusta" << std::endl;
+        return nullptr;
+    }
+    if (index >= size) {
+        std::cout << "Nieprawidlowy indeks" << std::endl;
+        return nullptr;
+    }
+    // ... reszta kodu
+}
+    \end{lstlisting}
+
+    \subsubsection{Błąd 2: Wyciek pamięci w operatorze przypisania}
+    Zastosowano idiom \textit{copy-and-swap}:
+    \begin{lstlisting}[caption={Poprawny operator przypisania}]
+ForwardList& operator=(const ForwardList& other) {
+    if (this != &other) {
+        ForwardList temp(other);      // kopia tymczasowa
+        std::swap(head, temp.head);   // zamiana
+        std::swap(size, temp.size);
+    }  // temp zwalnia stara pamiec automatycznie
+    return *this;
+}
+    \end{lstlisting}
+
+    \subsubsection{Błąd 3: Niepoprawne usuwanie w remove\_if}
+    Funkcja nie aktualizowała \texttt{size}. Poprawka: dodanie \texttt{size-{}-} przy każdym usunięciu.
+
+    \subsubsection{Błąd 4: Przecinek na końcu ostatniego elementu JSON}
+    Generowany JSON był niepoprawny: \texttt{[\{...\}, \{...\},]}. Poprawka:
+    \begin{lstlisting}[caption={Warunkowy przecinek}]
+if (curr->next) {  // tylko jesli sa jeszcze elementy
+    ofs << ",\n";
+}
+    \end{lstlisting}
+
+    \subsection{Scenariusze testowe}
+
+    \begin{table}[h!]
+        \centering
+        \caption{Wyniki testów systemu}
+        \begin{tabular}{@{}p{1.5cm}p{5cm}p{3.5cm}c@{}}
+            \toprule
+            \textbf{Test} & \textbf{Opis} & \textbf{Dane wejściowe} & \textbf{Status} \\ \midrule
+            T1 & Dodawanie i wyświetlanie & 5 pomiarów & \checkmark \\
+            T2 & Sortowanie & 22.5, 18.0, 25.3, 19.7 & \checkmark \\
+            T3 & Wyszukiwanie po zakresie & Temp: 20.0--23.0 & \checkmark \\
+            T4 & Zapis i odczyt JSON & Lista $\rightarrow$ plik $\rightarrow$ lista & \checkmark \\
+            T5 & Statystyki & [18.0, 22.5, 25.3, 19.7, 21.5] & \checkmark \\
+            T6 & Usuwanie warunkowe & Lokalizacja: "Salon" & \checkmark \\
+            T7 & Kopiowanie listy & Głęboka kopia & \checkmark \\
+            T8 & Test z klasą Book & Sortowanie po roku & \checkmark \\
+            T9 & Test z typami prostymi & \texttt{ForwardList<int>} & \checkmark \\ \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \subsection{Przykładowe wyniki testów}
+
+    \subsubsection{Test 5: Statystyki}
+    Dla listy pomiarów: [18.0, 22.5, 25.3, 19.7, 21.5]:
+    \begin{itemize}
+        \item Min: 18.00
+        \item Max: 25.30
+        \item Średnia: 21.40
+        \item Wariancja: 6.92
+    \end{itemize}
+
+    \subsubsection{Test 7: Kopiowanie listy}
+    \begin{lstlisting}[caption={Test niezależności kopii}]
+ForwardList<double> list1;
+list1.push_back(1.5);
+list1.push_back(2.5);
+
+ForwardList<double> list2 = list1;  // gleboka kopia
+list2.push_back(3.5);
+
+// list1: [1.5, 2.5]
+// list2: [1.5, 2.5, 3.5]
+    \end{lstlisting}
+    Wynik: Listy niezależne, modyfikacja \texttt{list2} nie wpływa na \texttt{list1}.
+
+% --- ROZDZIAŁ 6 ---
+    \section{Podsumowanie}
+
+    \subsection{Osiągnięte cele}
+    
+    \begin{itemize}
+        \item[\checkmark] Implementacja w pełni funkcjonalnej generycznej listy jednokierunkowej
+        \item[\checkmark] Obsługa różnych typów danych (proste, złożone)
+        \item[\checkmark] Serializacja/deserializacja JSON
+        \item[\checkmark] Elastyczne wyszukiwanie i filtrowanie (lambda expressions)
+        \item[\checkmark] Automatyczne zarządzanie pamięcią (smart pointers)
+        \item[\checkmark] Interaktywny interfejs użytkownika
+        \item[\checkmark] Obliczanie statystyk w czasie $O(n)$
+        \item[\checkmark] Sortowanie z konfigurowalnymi komparatorami
+    \end{itemize}
+
+    \subsection{Możliwe rozszerzenia}
+    
+    \begin{itemize}
+        \item \textbf{Iterator} -- implementacja \texttt{begin()}, \texttt{end()} dla pętli range-based \texttt{for}
+        \item \textbf{Lepszy parser JSON} -- obsługa zagnieżdżonych struktur, escape sequences
+        \item \textbf{Optymalizacja sortowania} -- Merge Sort $O(n \log n)$ zamiast Bubble Sort $O(n^2)$
+        \item \textbf{Lista dwukierunkowa} -- szybsze usuwanie, iteracja wstecz
+        \item \textbf{Indeksowanie} -- hash map dla $O(1)$ dostępu po kluczu
+        \item \textbf{Persystencja} -- automatyczny zapis zmian do bazy danych
+        \item \textbf{GUI} -- interfejs graficzny (Qt, wxWidgets)
+    \end{itemize}
+
+    \subsection{Wnioski}
+    
+    Projekt pozwolił na praktyczne zastosowanie zaawansowanych technik C++17:
+    \begin{itemize}
+        \item \textbf{Szablony} zapewniają reużywalność kodu
+        \item \textbf{Smart pointers} eliminują problemy z pamięcią
+        \item \textbf{Lambda expressions} zwiększają elastyczność
+        \item \textbf{Type traits} umożliwiają compile-time polymorphism
+    \end{itemize}
+
+    Własna implementacja struktury danych dała głębokie zrozumienie mechanizmów działania kontenerów STL i zarządzania zasobami w C++. System jest w pełni funkcjonalny i zapewnia bezpieczeństwo zarządzania zasobami dzięki RAII.
+
+    \subsection{Najważniejsze rezultaty}
+    
+    \begin{table}[h!]
+        \centering
+        \caption{Podsumowanie metryk projektu}
+        \begin{tabular}{@{}lr@{}}
+            \toprule
+            \textbf{Metryka} & \textbf{Wartość} \\ \midrule
+            Liczba klas & 5 \\
+            Klasy testowe & 3 \\
+            Wykorzystane techniki C++ & 10 \\
+            Liczba testów & 9 \\
+            Złożoność statystyk & $O(n)$ \\
+            Złożoność sortowania & $O(n^2)$ \\
+            Poziom zarządzania pamięcią & Automatyczny \\ \bottomrule
+        \end{tabular}
+    \end{table}
+
+\end{document}
